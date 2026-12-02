@@ -86,12 +86,13 @@ Start the agent in the created worktree, then send it the brief. `oek-agent-comm
 
 Link the session to its Oek task so it shows up in Oek's Needs you strip. Linking also gives the session a return token, so the worker can report progress and propose state changes with oek-return. The task ID is the `id` field in the source task note's frontmatter. Run `oek-link` after `orca terminal wait` and before `orca terminal send`, so the token exists before the worker reads the brief.
 
-`--parent-session self` makes Oek send the worker's finish back to this session. If `oek-link` exits 69, this terminal is not linked to Oek. Run the same command again without `--parent-session self`.
+`--parent-session self` makes Oek send the worker's finish back to this session. It needs this terminal linked to the same task first, so run `oek-link --self --task <task-id>` before you link the worker. This session then also shows on that task in Oek. If `oek-link` still exits 69, run the worker's link again without `--parent-session self`, and tell the operator that the finish will not come back to this session.
 
 ```bash
 agent_cmd="$(/Users/ollekruber/Documents/Personal/oek/bin/oek-agent-command --purpose work)" || exit 1
 orca terminal create --worktree id:<worktree-id> --title <task-slug> --command "cd <worktree-path> && $agent_cmd" --json
 orca terminal wait --terminal <handle> --for tui-idle --timeout-ms 120000 --json
+/Users/ollekruber/Documents/Personal/oek/bin/oek-link --self --task <task-id>
 /Users/ollekruber/Documents/Personal/oek/bin/oek-link --task <task-id> --terminal <handle> --parent-session self
 orca terminal send --terminal <handle> --text "Read <absolute-brief-path>. Work from this Orca worktree. <approval sentence> Post task artifacts (prep/agendas/notes) to the task with oek-return finding, not to the Wiki. Acceptance: <observable condition>. Follow the approval mode in the brief and the risk boundaries in Rule 3a; carry out an approved plan in this session. Load the oek-report skill, report progress to Oek as you work, and run oek-return finish only when the work is done or the operator ends the session. Return files changed, tests run, PR/worktree status, blockers, and vault updates needed." --enter --json
 ```
@@ -102,6 +103,7 @@ Live-machine or global-config work uses a fresh agent session in the real checko
 agent_cmd="$(/Users/ollekruber/Documents/Personal/oek/bin/oek-agent-command --purpose work)" || exit 1
 orca terminal create --title <task-slug> --command "cd /abs/checkout && $agent_cmd" --json
 orca terminal wait --terminal <handle> --for tui-idle --timeout-ms 120000 --json
+/Users/ollekruber/Documents/Personal/oek/bin/oek-link --self --task <task-id>
 /Users/ollekruber/Documents/Personal/oek/bin/oek-link --task <task-id> --terminal <handle> --parent-session self
 orca terminal send --terminal <handle> --text "Handoff: read <absolute-brief-path>. Post a short plan as a finding with oek-return finding and wait for the operator's approval before any live-machine or global-config write. When the operator approves, carry out the plan in this session. Load the oek-report skill, report progress to Oek as you work, and run oek-return finish only when the work is done or the operator ends the session." --enter --json
 ```
@@ -175,6 +177,7 @@ Non-obvious traps (the inverses of the Core Rules are omitted):
 | Concluding Orca is unavailable because `command -v orca` is empty | The `/usr/local/bin/orca` shim can dangle (AppTranslocation); probe `orca status --json` / use the app-bundle binary before any fallback (Rule 6, Detecting Orca) |
 | A return protocol that says to append or write the result into the task note | Say “post the result with `oek-return finding`”. A linked worker may not edit the task note, so the instruction conflicts with `oek-report` |
 | Dispatching without `oek-link` | Run `oek-link` after spawning so the session appears on its task in Oek |
+| A send prompt that loads `oek-report` only "if OEK_RETURN_TOKEN is set" | A linked worker has no `OEK_RETURN_TOKEN`, so it skips all reporting. Tell it to load `oek-report` without a condition. The skill checks the link itself |
 | A brief that ends without `oek-return finish` | The worker runs `finish` last, so the session closes and does not show as Unknown |
 | Dispatching in propose-first after the operator approved the plan in this session | Dispatch in direct-execution with the approved plan in the brief, so the operator does not approve a second plan (Rule 3a) |
 | A brief that says to finish when the plan is written | The worker finishes when the work is done. Oek work/commit-start posts a plan finding, then starts reversible work inside a worktree; non-Oek propose-first and live-machine work wait for approval, then the same session executes |
