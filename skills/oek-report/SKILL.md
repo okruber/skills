@@ -5,7 +5,7 @@ description: Use when an Oek launch brief or a handoff brief tells you to load o
 
 # Report back to Oek
 
-This session belongs to one Oek task. The operator can watch this terminal or Oek, so report to both: write each result and question in your chat reply, and report it to Oek. Findings, progress, asks and lifecycle reports stay on your linked task; only the organizing due/initiative proposals below may target another task. Your job is to keep the task record current, so nobody has to reconcile it later.
+This session belongs to one Oek task. The operator can watch this terminal or Oek, so report to both: write each result in your chat reply, and report it to Oek. Ask questions in this terminal only. Findings, progress and lifecycle reports stay on your linked task; only the organizing due/initiative proposals below may target another task. Your job is to keep the task record current, so nobody has to reconcile it later.
 
 All commands are `/Users/ollekruber/Documents/Personal/oek/bin/oek-return <kind> ...`. Below, `oek-return` means that path.
 
@@ -25,23 +25,9 @@ A check-in with the operator is a progress line, not the end of the work. When y
 
 ## Ask the operator
 
-When you need the operator to approve, choose, review or merge, ask. Never use a `next_action` or `blocked` proposal for that.
+When you need the operator to approve, choose, review or merge, ask in this terminal. Never use a `next_action` or `blocked` proposal for that.
 
-First write the full question in your chat reply. Give the options, and give the proposal or plan text. If that text is long, give a summary of at most 10 lines and the file path. Then post the same ask to Oek, so it reaches Needs you when the operator is away:
-
-    oek-return ask "Ship the parser on Friday or Monday?" --option Friday --option Monday --artifact plan.md
-
-A reply such as "The proposal is posted to Oek as one ask" with no question in it is wrong, because the operator in the terminal cannot see the question or the proposal.
-
-The Oek question is one line of at most 160 characters. Give at most 4 options. Add at most one artifact: a `.md`, `.txt`, `.png`, `.jpg` or `.pdf` file of at most 2 MiB with `--artifact`, or one `https` link with `--artifact-url`. Add `--no-text` when the operator must pick one of the options. A session can have at most 3 open asks.
-
-The operator can answer in the terminal or in Oek, and either answer counts. Oek types the answer into this terminal as a new message that starts with `Operator answered your Oek ask`. Until the Oek change deploys, the message starts with `Olle answered your Oek ask`. Treat both as the operator's answer. Keep working on other steps, or wait. Do not finish while your ask is open, unless the operator ends the session.
-
-When the operator answers an open ask in this terminal instead of in Oek, close the ask in Oek with that answer:
-
-    oek-return resolve "Friday"
-
-It prints `200` and the id of the ask it closed. If the session has more than one open ask, name the ask with `--ask <id>`, the id that `ask` printed. A resolve with no open ask prints `no open ask` and changes nothing.
+Write the full question in your chat reply. Give the options, and give the proposal or plan text. If that text is long, give a summary of at most 10 lines and the file path. Do not post the question to Oek, because Oek has no asks. Send a progress line that you wait, then wait for the answer in this terminal, or keep working on other steps.
 
 ## Present a plan
 
@@ -74,11 +60,10 @@ Post a finding when you learn something the task note must keep: a fact, a link,
 
 ## Message drafts
 
-When the task's work is a message to a person, post the full text as a finding. Its first line is `Draft to <person> (<channel>)`. Then ask the operator:
+When the task's work is a message to a person, post the full text as a finding. Its first line is `Draft to <person> (<channel>)`. Then ask the operator in this terminal: "Send this draft? I sent it / Change it".
 
     printf '%s\n\n%s\n' "Draft to Melker (Slack)" "Hi Melker, can you review the placement policy by Friday?" > /tmp/oek-draft.md
     oek-return finding /tmp/oek-draft.md
-    oek-return ask "Send this draft?" --option "I sent it" --option "Change it"
 
 Never send the message yourself, and never open a draft in a connector. The operator copies the text and sends it. If the operator answers "Change it", post a revised draft finding and ask again. "I sent it" ends the draft step. Neither answer is a status decision: propose `status` with `oek-return proposal`, and the operator confirms it in Oek.
 
@@ -137,9 +122,9 @@ Review the listed available tasks. For a missing due date, propose one only when
 
 Use `oek-return proposal "YYYY-MM-DD" --field due --task <UUID>` or `oek-return proposal "Shared goal" --field initiative --task <UUID>`, using the UUID in the authorized inventory. Send one task/field at a time. `--task` grants no permission by itself. A 409 means the task or suggestion changed: leave it for the operator; do not retry with another id to overwrite it. Retry a transport failure only with the original envelope/IDs; never manufacture replacement proposals.
 
-Post evidence and a compact list of `T-n · title` proposals as findings on the reporting task, including tasks you left unchanged and why. Keep progress and asks on that task. If you need approval or a choice, show the full question/options in this terminal first and mirror it with `oek-return ask`; never use next_action or blocked proposals to ask for approval. Tell the operator: “Review suggested due dates” confirms one date at a time; “Review suggested initiatives” confirms the ticked tasks. Only the operator accepts or dismisses suggestions. Never call accept routes, edit task files, write registry records or change lifecycle status yourself.
+Post evidence and a compact list of `T-n · title` proposals as findings on the reporting task, including tasks you left unchanged and why. Keep progress on that task. If you need approval or a choice, ask in this terminal with the full question and options; never use next_action or blocked proposals to ask for approval. Tell the operator: “Review suggested due dates” confirms one date at a time; “Review suggested initiatives” confirms the ticked tasks. Only the operator accepts or dismisses suggestions. Never call accept routes, edit task files, write registry records or change lifecycle status yourself.
 
-Finish this organizing session after the suggestions and evidence are reported and your own open asks are answered. Pending due/initiative suggestions remain for the operator's reviews; they are not open asks. Set or propose a factual next action/outcome on the reporting task through the normal return path, then `oek-return finish`. Do not propose the reporting task done/dropped merely because this organizing pass ended; this section overrides the generic finish-status instruction. The operator alone decides its lifecycle.
+Finish this organizing session after the suggestions and evidence are reported and the operator has answered your questions. Pending due/initiative suggestions remain for the operator's reviews. Set or propose a factual next action/outcome on the reporting task through the normal return path, then `oek-return finish`. Do not propose the reporting task done/dropped merely because this organizing pass ended; this section overrides the generic finish-status instruction. The operator alone decides its lifecycle.
 
 ## Follow-up
 
@@ -171,7 +156,7 @@ Rules for decisions:
 Finish only when the task's work is done or the operator ends the session. A plan, a question, or a wait for approval is not the end. When the work is done, do these steps in order:
 
 1. Close the open ends. List every item that is still open: a pull request that waits for a merge or review, a check that only the operator can run, a step for another person, or work you found but did not do. Handle each item:
-   - If this session needs the operator's answer to complete its work, ask and wait. Do not finish, because finish expires open asks.
+   - If this session needs the operator's answer to complete its work, ask and wait. Do not finish while you wait for the answer.
    - If the operator or another person must act and this session has nothing left to do after that, such as a merge or a live check, update `next_action` to that step in step 2.
    - If the item is new work, post a follow-up.
    Never leave an open item only in the finish line.
