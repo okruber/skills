@@ -1,6 +1,6 @@
 ---
 name: oek-report
-description: Use when an Oek launch brief or a handoff brief tells you to load oek-report, or when OEK_RETURN_TOKEN or ORCA_PANE_KEY is set and the session is linked to an Oek task - reports progress, findings, record updates, the operator's decisions, and session finish to Oek so the task record stays current.
+description: Use when an Oek launch brief or a handoff brief tells you to load oek-report, or when the session runs in an Orca terminal that oek-link linked to an Oek task - reports progress, findings, record updates, the operator's decisions, and session finish to Oek so the task record stays current.
 ---
 
 # Report back to Oek
@@ -11,7 +11,7 @@ All commands are `/Users/ollekruber/Documents/Personal/oek/bin/oek-return <kind>
 
 ## Check the link
 
-Run `oek-return progress "Starting"`. It prints `200` when the link works. Exit code 78 means the terminal is not linked. In that case, write results where the brief says, and tell the operator that `oek-link` has not run.
+Run `oek-return progress "Starting"`. It prints `200` when the link works. Decide from this command, not from environment variables. A terminal that `oek-link` linked has no `OEK_RETURN_TOKEN`, because `oek-return` finds its token through `ORCA_PANE_KEY`. Exit code 78 means the terminal is not linked. In that case, write results where the brief says, and tell the operator that `oek-link` has not run.
 
 ## Progress
 
