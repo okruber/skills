@@ -8,16 +8,15 @@ the files stay under their upstream tools' management. This is the manifest;
 
 | Skill(s) | Source | Install |
 | --- | --- | --- |
-| `grilling`, `grill-me`, `loop-me`, `writing-great-skills`, `improve-codebase-architecture` | [`mattpocock/skills`](https://github.com/mattpocock/skills) | `npx skills add mattpocock/skills --skill grilling --skill grill-me --skill loop-me --skill writing-great-skills --skill improve-codebase-architecture -g -y` |
-| `google-agents-cli-*` (adk-code, deploy, eval, observability, publish, scaffold, workflow) | [`google/agents-cli`](https://github.com/google/agents-cli) | `npx skills add google/agents-cli -g -y` |
+| `grilling`, `to-spec`, `writing-great-skills` | [`mattpocock/skills`](https://github.com/mattpocock/skills) | `npx skills add mattpocock/skills --skill grilling --skill to-spec --skill writing-great-skills -g -y` |
 | `terraform-skill` | [`antonbabenko/terraform-skill`](https://github.com/antonbabenko/terraform-skill) | `npx skills add antonbabenko/terraform-skill -g -y` |
 | `find-skills` | [`vercel-labs/skills`](https://github.com/vercel-labs/skills) | `npx skills add vercel-labs/skills --skill find-skills -g -y` |
 
 Update all: `npx skills update -g`. List: `npx skills list -g`.
 
 Notes:
-- `loop-me` lives in mattpocock's `in-progress/` folder — experimental, pinned
-  to upstream `main`; expect it to shift across updates.
+- `to-spec` does not load by itself. Start it by name. It reads where to publish
+  from `docs/agents/issue-tracker.md` in the project.
 - `npx skills update <name>` has had a bug ([vercel-labs/skills#915](https://github.com/vercel-labs/skills/issues/915))
   that pulled in unrelated skills — prefer `update -g` (all).
 

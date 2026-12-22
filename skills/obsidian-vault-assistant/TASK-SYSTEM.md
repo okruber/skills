@@ -4,7 +4,7 @@ Read this before creating or editing a note in `Tasks/`.
 
 ## Filename and title
 
-The filename is the readable task title. Use `Prefix — Action phrase` and preserve the exact phrase in `title`. The filename is the title with `/` replaced by `-` and the characters `: * ? " < > | # ^ [ ] \` removed. `oek-task create-available` and Oek apply this rule, and a title change in Oek renames the file. Common prefixes are `Arrive`, `Builder Platform`, `Tenderdesk`, `imeto`, `Decksmith`, `Fidelio`, `Research`, and `Personal`. The prefix decides `area`, and a known area decides `axis` (see Life axes).
+The filename is the readable task title. Use `Prefix — Action phrase` and preserve the exact phrase in `title`. The filename is the title with `/` replaced by `-` and the characters `: * ? " < > | # ^ [ ] \` removed. When you change a title, rename the file to match. Common prefixes are `Arrive`, `Builder Platform`, `Tenderdesk`, `imeto`, `Decksmith`, `Fidelio`, `Research`, and `Personal`. The prefix decides `area`, and `area` decides `axis`.
 
 ## Frontmatter
 
@@ -15,86 +15,52 @@ id: "<UUID>"
 title: <short title>
 status: available | committed | done | dropped
 created: YYYY-MM-DD        # may be blank on migrated history
-area:                      # title prefix when it is a known area; set by Oek
-axis: professional | personal   # hidden system field; blank until assigned
-committed_at:              # required while the task is Now
+area:                      # title prefix when it is a known area
+axis: professional | personal   # follows from area
+committed_at:              # required while committed, absent otherwise
 closed:                    # required for done/dropped
 next_action:               # the first concrete step
 outcome:                   # what done looks like
 due:                       # a hard date only
 blocked:                   # who or what the task waits on
-repo:                      # hidden system field
-links:                     # hidden system field
+repo:                      # repository the work belongs to
+links:                     # related notes
 ```
 
-## The five fields
-
-Oek shows five fields on a task. Each field has one purpose:
+Omit a field that has no value. Keep one parseable frontmatter block. Double-quote values containing `: `, a leading `#`/`[`/`{`, or wikilinks.
 
 | Field | Purpose |
 |---|---|
-| `next_action` | The first concrete step. A task with one can appear in Next up. |
-| `outcome` | What done looks like. Agents check completion against it. |
-| `due` | A hard date only. It orders Due soon. |
-| `blocked` | Who or what the task waits on. A blocked task leaves Next up. |
-| Notes | Decisions and findings in the note body. Oek shows them newest first. |
+| `next_action` | The first concrete step. |
+| `outcome` | What done looks like. |
+| `due` | A hard date only. |
+| `blocked` | Who or what the task waits on. It is context, not a status. |
 
-Put background and context in a `## Context` section of the note body, not in frontmatter.
+Put background in a `## Context` section of the note body, and decisions and findings below it. `completed` and `review_after` are invalid legacy fields. `acceptance`, `context`, `size`, `tags`, `last_reviewed`, `commitment_cycle` and `commitment_until` are removed fields. The linter reports any that remain.
 
-Oek keeps three hidden system fields because code needs them:
+## Create a note
 
-- `axis` drives the Professional and Personal filter. Oek derives it from `area` when the area is mapped, and keeps it for areas such as `Research` that map to no axis.
-- `repo` tells a launched session which repository the work belongs to.
-- `links` keeps related notes linked in Obsidian.
+Write the file in `Tasks/` with `type`, `schema_version`, `id`, `title`, `status: available` and `created`. Generate the `id` with `uuidgen | tr 'A-Z' 'a-z'`, and never copy one from another note. Add `area` and `axis` from the prefix.
 
-Minimal capture is valid. `outcome` and `next_action` are optional enrichment, not creation gates. `completed` and `review_after` are invalid legacy fields. `acceptance`, `context`, `size`, `tags`, `last_reviewed`, `commitment_cycle` and `commitment_until` are removed fields. The linter reports any that remain.
+`Arrive`, `Builder Platform`, `imeto`, `Decksmith`, `Tenderdesk` and `Fidelio` are `professional`. `Personal` is `personal`. `Research` has an `area` and no `axis`. A title with another prefix or none has neither. The linter rejects any other axis value.
 
-After cutover, create tasks only through the constrained CLI:
+Oek reads these notes to match meetings to tasks. It reads the file again before each write, so notes can be edited while Oek runs. Keep the `<!-- oek-entry -->` blocks in older notes unchanged.
 
-```bash
-oek-task create-available --vault "$OEK_VAULT" --text "One sentence"
-```
+## Status
 
-## Life axes
-
-Oek sets `area` and a mapped `axis` when it creates or renames a task. `Arrive`, `Builder Platform`, `imeto`, `Decksmith`, `Tenderdesk` and `Fidelio` map to `professional`, and `Personal` maps to `personal`. The mapping lives in `axes.area_map` in the Oek config. `Research` and unprefixed tasks stay blank, and they show under both filters. Jev may suggest an axis from the title, but the assistant never sets or changes `axis` by hand. The linter rejects any other axis value.
-
-## The main list
-
-Oek shows one list in three sections:
-
-1. **Now**: the tasks with `status: committed`.
-2. **Due soon**: available tasks due within 30 days, ordered by due date.
-3. **Next up**: the 5 oldest available tasks that have a `next_action` and no `blocked` value.
-
-Search finds every other open task. History holds the closed tasks.
-
-## Status authority
-
-| Status | Meaning | Who may move it there |
+| Status | Meaning | Date field |
 |---|---|---|
-| `available` | captured and eligible, not Now | assistant may create via constrained CLI |
-| `committed` | Now: the operator works on it now | operator only |
-| `done` | complete | operator only |
-| `dropped` | intentionally abandoned | operator only; assistant may suggest |
+| `available` | captured and eligible | none |
+| `committed` | the operator works on it now | `committed_at` |
+| `done` | complete | `closed` |
+| `dropped` | abandoned on purpose | `closed` |
 
-The operator moves a status in Oek, or states the decision in a working session. A stated decision counts only when the session records the operator's words verbatim with `oek-return decision`. A worker's own completion claim is never authority.
+Only the operator changes a status. He states it in the conversation, and the session writes the status and its date in one edit. `closed` is a date. `committed_at` is a timestamp with a time zone, from `date -u +%Y-%m-%dT%H:%M:%S+00:00`, because Oek fails on a plain date. Remove `committed_at` when the task is no longer `committed`, and remove `closed` when a task is reopened. A worker result or a merged pull request is evidence for the operator, not a status change. The assistant can suggest a change.
 
-Now is a flag, not a cycle. A task stays Now until the operator releases it, marks it done, or drops it. Nothing expires, and there is no weekly or monthly review.
+A `committed` task stays that way until the operator changes it. Nothing expires.
 
-The assistant may add context and clarify a task. It may not mark a task Now, release, close, or drop on its own judgment. Starting a session does not change the Now flag. A worker result is evidence to review, never an implicit close.
+Tasks closed before the 2026-09-21 cutover can have a blank `closed` date, because the real date is unknown, and the linter counts them in one line. A migrated `committed` task without a trustworthy `committed_at` carries `revision_required: true` until the operator reviews it. Never invent a date.
 
-## Record updates from linked sessions
+## Work on a task
 
-A session linked with `oek-link` keeps the task record current through `oek-return`:
-
-- `update --field next_action|outcome` writes the field from evidence. Oek keeps the previous value for revert and records the evidence on the task.
-- `proposal` asks the operator to accept a change. A new proposal supersedes the pending proposal for the same field.
-- `decision` records the operator's stated status decision with the operator's quote.
-- `finish` records the final checkpoint and closes the session link.
-
-Do not edit `next_action`, `outcome`, or `status` in the note by hand while Oek runs. Use these commands, or Oek's own controls.
-
-Tasks closed before the 2026-09-21 cutover may have a blank `closed` date, because the real date is unknown, and the linter counts them in one line. A migrated Now task without a trustworthy `committed_at` carries `revision_required: true` until the operator reviews it. Dates are never invented. `blocked` is context, not a status.
-
-Keep one parseable frontmatter block. Double-quote values containing `: `, a leading `#`/`[`/`{`, or wikilinks.
+When a handoff starts, add one line to the note body with the full spec path, `[[docs/<repo>/specs/<file>]]`. The outcome goes under `## Result` in the spec, not on the task. Work with no spec is recorded on the note itself.

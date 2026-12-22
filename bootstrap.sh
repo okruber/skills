@@ -59,12 +59,10 @@ if [ "${1:-}" = "--links-only" ]; then
 fi
 
 echo "==> Installing consumed (third-party) skills via npx skills"
-npx -y skills@latest add google/agents-cli -g -y
 npx -y skills@latest add antonbabenko/terraform-skill -g -y
 npx -y skills@latest add vercel-labs/skills --skill find-skills -g -y
 npx -y skills@latest add mattpocock/skills \
-  --skill grilling --skill grill-me --skill loop-me \
-  --skill writing-great-skills --skill improve-codebase-architecture -g -y
+  --skill grilling --skill to-spec --skill writing-great-skills -g -y
 
 link_authored_skills
 install_git_hook

@@ -1,6 +1,6 @@
 ---
 name: config-repos
-description: Use when editing any file under ~/.pi/agent/ or ~/.agents/skills/ - pi settings, models, themes, extensions, prompts, the global AGENTS.md, or an authored skill. Those trees are symlinks into two git repos, so an edit is live but unsaved until it is committed and pushed. Names the owning repo and the untracked paths that must never be added.
+description: Use when editing any file under ~/.pi/agent/ or ~/.agents/skills/ - pi settings, models, themes, extensions, the global AGENTS.md, or an authored skill. Those trees are symlinks into two git repos, so an edit is live but unsaved until it is committed and pushed. Names the owning repo and the untracked paths that must never be added.
 ---
 
 # Git-backed config and skills
@@ -15,7 +15,8 @@ and a push the change is lost on any machine move or restore.
 
 | You edited a file under | Owning repo | Remote |
 | --- | --- | --- |
-| `~/.pi/agent/` (settings, models, themes, extensions, prompts, `AGENTS.md`) | `~/Documents/Personal/pi-config` | `okruber/pi-config` |
+| `~/.pi/agent/` (settings, models, themes, extensions, `AGENTS.md`) | `~/Documents/Personal/pi-config` | `okruber/pi-config` |
+| `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md` (links to the same `AGENTS.md`) | `~/Documents/Personal/pi-config` | `okruber/pi-config` |
 | `~/.agents/skills/<name>` (authored skills only) | `~/Documents/Personal/skills` | `okruber/skills` |
 
 ## What to do
